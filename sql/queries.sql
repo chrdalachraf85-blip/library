@@ -145,7 +145,7 @@ group by c.id,c.label;
 
 -- this insert has 2 errors,a duplicated email wich need to be unique & invalid status wich need to be one of the two values 
 INSERT INTO members (last_name, first_name, email, telephone, registration_date, status) 
-VALUES("achraf","cherdal","achraf.cherdal@example.com",0773459970,"2020-01-01","deleted")
+VALUES("achraf","cherdal","achraf.cherdal@example.com",0773459970,"2020-01-01","deleted");
 -- this is invalid because the isbn is  duplicated
 INSERT INTO books (title, author, isbn)
 VALUES ('Test Book', 'Test Author', '9781234567801');

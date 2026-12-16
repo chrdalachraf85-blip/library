@@ -18,7 +18,7 @@ CREATE TABLE books (
   publication_year SMALLINT,
   total_copies     INT UNSIGNED NOT NULL DEFAULT 1,
   PRIMARY KEY (id),
-  UNIQUE (isbn),
+  UNIQUE (isbn)
 );
 
 CREATE TABLE members (
@@ -45,7 +45,7 @@ CREATE TABLE loans (
   FOREIGN KEY (member_id) REFERENCES members (id)
     ON DELETE RESTRICT,
   FOREIGN KEY (book_id) REFERENCES books (id)
-    ON DELETE RESTRICT,
+    ON DELETE RESTRICT
 );
 
 CREATE TABLE book_categories (
