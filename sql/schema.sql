@@ -19,8 +19,6 @@ CREATE TABLE books (
   total_copies     INT UNSIGNED NOT NULL DEFAULT 1,
   PRIMARY KEY (id),
   UNIQUE (isbn),
-  CONSTRAINT ck_books_year   CHECK (publication_year BETWEEN 1450 AND 2100),
-  CONSTRAINT ck_books_copies CHECK (total_copies >= 0)
 );
 
 CREATE TABLE members (
@@ -48,8 +46,6 @@ CREATE TABLE loans (
     ON DELETE RESTRICT,
   FOREIGN KEY (book_id) REFERENCES books (id)
     ON DELETE RESTRICT,
-  CONSTRAINT ck_loans_due    CHECK (due_date >= loan_date),
-  CONSTRAINT ck_loans_return CHECK (return_date IS NULL OR return_date >= loan_date)
 );
 
 CREATE TABLE book_categories (

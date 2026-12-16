@@ -1,62 +1,3 @@
-CREATE TABLE categories (
-  id          INT UNSIGNED NOT NULL AUTO_INCREMENT,
-  label       VARCHAR(100) NOT NULL,
-  description TEXT,
-  PRIMARY KEY (id),
-  UNIQUE (label)
-);
-
-CREATE TABLE books (
-  id INT UNSIGNED NOT NULL AUTO_INCREMENT,
-  title VARCHAR(255) NOT NULL,
-  author VARCHAR(150) NOT NULL,
-  isbn  CHAR(13) NOT NULL,
-  publication_year SMALLINT,
-  total_copies  INT UNSIGNED NOT NULL DEFAULT 1,
-  PRIMARY KEY (id),
-  UNIQUE (isbn),
-  CONSTRAINT ck_books_year   CHECK (publication_year BETWEEN 1450 AND 2100),
-  CONSTRAINT ck_books_copies CHECK (total_copies >= 0)
-);
-
-CREATE TABLE members (
-  id                INT UNSIGNED NOT NULL AUTO_INCREMENT,
-  last_name         VARCHAR(80)  NOT NULL,
-  first_name        VARCHAR(80)  NOT NULL,
-  email             VARCHAR(150) NOT NULL,
-  telephone         VARCHAR(20),
-  registration_date DATE         NOT NULL DEFAULT (CURRENT_DATE),
-  status            VARCHAR(10)  NOT NULL DEFAULT 'active',
-  PRIMARY KEY (id),
-  UNIQUE (email),
-  CONSTRAINT ck_members_status CHECK (status IN ('active', 'suspended'))
-);
-
-CREATE TABLE loans (
-  id          INT UNSIGNED NOT NULL AUTO_INCREMENT,
-  loan_date   DATE NOT NULL,
-  due_date    DATE NOT NULL,
-  return_date DATE NULL,
-  member_id   INT UNSIGNED NOT NULL,
-  book_id     INT UNSIGNED NOT NULL,
-  PRIMARY KEY (id),
-  FOREIGN KEY (member_id) REFERENCES members (id)
-    ON DELETE RESTRICT,
-  FOREIGN KEY (book_id) REFERENCES books (id)
-    ON DELETE RESTRICT,
-  CONSTRAINT ck_loans_due    CHECK (due_date >= loan_date),
-  CONSTRAINT ck_loans_return CHECK (return_date IS NULL OR return_date >= loan_date)
-);
-
-CREATE TABLE book_categories (
-  book_id     INT UNSIGNED NOT NULL,
-  category_id INT UNSIGNED NOT NULL,
-  PRIMARY KEY (book_id, category_id),
-  FOREIGN KEY (book_id) REFERENCES books (id)
-    ON DELETE CASCADE,
-  FOREIGN KEY (category_id) REFERENCES categories (id)
-    ON DELETE CASCADE
-);
 
 INSERT INTO categories (label, description) VALUES
 ('Programming',          'Programming languages and coding'),
@@ -155,5 +96,65 @@ INSERT INTO loans (loan_date, due_date, return_date, member_id, book_id) VALUES
 ('2026-12-10', '2026-12-24', NULL, 5, 7),
 ('2026-12-03', '2026-12-17', NULL, 6, 1),
 ('2026-12-11', '2026-12-25', NULL, 10, 12);
+
+
+
+
+
+
+-- Show up to five members whose status is active.
+
+select * from members
+where status = "active"
+limit 5;
+
+-- Show the five books with the most total copies.
+
+select * from books
+order by total_copies desc
+limit 5;
+
+-- List every loan with the member's name and the loan dates.
+
+SELECT l.id AS loan_id,m.first_name,m.last_name,l.loan_date,l.due_date,l.return_date FROM loans AS l
+INNER JOIN members AS m ON l.member_id = m.id;
+
+-- List returned loans with the member's name and the loan dates.
+
+select l.id as loan_id,m.first_name,m.last_name,l.loan_date,l.due_date,l.return_date FROM loans AS l
+left join members as m on m.id = l.member_id
+where return_date is NOT NULL;
+
+-- Show members who have at least two loans, along with their loan count.
+select m.id,m.first_name,m.status,count(l.id) as "loans for member" from members as m
+inner join loans as l on l.member_id = m.id
+group by id
+having count(l.id)>= 2;
+
+-- Show the total number of copies across books in each category.
+select c.id ,c.label, sum(b.total_copies) as "copies in category" from categories as c
+inner join book_categories as bc on c.id = bc.category_id
+inner join books as b on b.id = bc.book_id
+group by c.id,c.label;
+
+-- Show the rounded average number of copies per book in each category.
+select c.id ,c.label, ROUND(avg(b.total_copies)) as "average in category" from categories as c
+inner join book_categories as bc on c.id = bc.category_id
+inner join books as b on b.id = bc.book_id
+group by c.id,c.label;
+
+-- this insert has 2 errors,a duplicated email wich need to be unique & invalid status wich need to be one of the two values 
+INSERT INTO members (last_name, first_name, email, telephone, registration_date, status) 
+VALUES("achraf","cherdal","achraf.cherdal@example.com",0773459970,"2020-01-01","deleted")
+-- this is invalid because the isbn is  duplicated
+INSERT INTO books (title, author, isbn)
+VALUES ('Test Book', 'Test Author', '9781234567801');
+
+-- it fail if member 5 has loans
+DELETE FROM members
+WHERE id = 5;
+
+
+
 
 
